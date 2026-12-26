@@ -1,0 +1,19 @@
+#!/bin/sh
+# Testte paket yöneticilerinin yerine geçer.
+A="$(basename "$0")"; K="$A $*"; T="$(LC_ALL=C date -u '+%a, %d %b %Y %H:%M:%S +0000')"
+case "$K" in
+  checkupdates*) [ -e "$G/guncel" ] && exit 2; printf '%s\n' "firefox 146.0-1 -> 146.0.1-1" "linux-cachyos 7.4.0-3 -> 7.4.1-1" "mesa 1:26.3.1-1 -> 1:26.3.2-1" "libjpeg-turbo 3.2.1-1 -> 3.2.2-1" "qbittorrent 5.3.1-1 -> 5.3.2-1" "simde 0.8.2-1 -> 0.8.4-1" ;;
+  *" -Si "*) for p in firefox:74.2:"Fast, Private & Safe Web Browser" linux-cachyos:148.6:"The Linux kernel and modules" mesa:11.4:"Open-source OpenGL drivers" libjpeg-turbo:0.6:"JPEG image codec" qbittorrent:9.8:"An advanced BitTorrent client" simde:0.5:"Implementations of SIMD instruction sets"; do IFS=:; set -- $p; printf 'Name            : %s\nDescription     : %s\nDownload Size   : %s MiB\n\n' "$1" "$3" "$2"; done ;;
+  "pacman -Qqe") printf 'firefox\nqbittorrent\n' ;;
+  paru*) echo "visual-studio-code-bin 1.120.0-1 -> 1.121.0-1" ;;
+  "flatpak remote-ls"*) [ -e "$G/guncel" ] || printf 'Spotify\tcom.spotify.Client\t1.2.96\t180.5 MB\n' ;;
+  "flatpak update"*) echo "$K" >> "$C/istekler.txt"; sleep .4 ;;
+  curl*) echo "<item><title>gcc-libs to be replaced by libgcc</title><link>https://archlinux.org/news/x/</link><pubDate>$T</pubDate></item>" ;;
+  "paccache -dk2"*) echo "==> finished dry run: 512 candidates (disk space saved: 9.41 GiB)" ;;
+  pacdiff*) echo /etc/pacman.conf.pacnew ;;
+  "pkexec pacman"*) echo "$K" >> "$C/istekler.txt"
+    [ -e "$G/catisma" ] && { echo ":: gcc-libs and libgcc are in conflict. Remove gcc-libs? [y/N]"; echo "error: unresolvable package conflicts detected" >&2; exit 1; }
+    for p in firefox-146.0.1-1-x86_64 linux-cachyos-7.4.1-1-x86_64_v3 mesa-1:26.3.2-1-x86_64_v3; do echo " $p downloading..."; sleep .5; done; echo "checking keyring..."; echo ":: Running pre-transaction hooks..."; sleep .5
+    for p in firefox linux-cachyos mesa; do echo "upgrading $p..."; sleep .3; done; echo ":: Running post-transaction hooks..."; sleep .3; : > "$G/guncel" ;;
+  pkexec*|notify-send*|konsole*) echo "$K" >> "$C/istekler.txt" ;;
+esac
